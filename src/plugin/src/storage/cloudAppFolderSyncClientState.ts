@@ -45,8 +45,8 @@ const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 
 // Deployment-scoped (Helium 6.4): a preview deployment on the same origin must not
 // share cloud state or PKCE records with the live app.
-const CLOUD_SYNC_STATE_LS_KEY = scopeStorageKey('pedigree.cloudSyncState.v1');
-export const CLOUD_PKCE_PENDING_SS_KEY = scopeStorageKey('pedigree.cloudPkcePending.v1');
+const CLOUD_SYNC_STATE_LS_KEY = scopeStorageKey('pwa.cloudSyncState.v1');
+export const CLOUD_PKCE_PENDING_SS_KEY = scopeStorageKey('pwa.cloudPkcePending.v1');
 export const CLOUD_OAUTH_STATE_PREFIX = 'cpcloud_';
 
 /**

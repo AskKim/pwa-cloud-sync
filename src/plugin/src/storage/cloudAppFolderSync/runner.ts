@@ -64,7 +64,9 @@ import { createCloudSyncTransport } from './transports';
 import { CloudSyncTransportError } from './httpHelpers';
 import type { CloudSyncTransport } from './httpHelpers';
 
-const CLOUD_SYNC_CROSS_TAB_LOCK = scopeStorageKey('pedigree_cloud_appfolder_sync_v1');
+import { CLOUD_DELTA_FILE_PREFIX } from '../../domain/cloudAppFolderSync';
+
+const CLOUD_SYNC_CROSS_TAB_LOCK = scopeStorageKey('pwa_cloud_appfolder_sync_v1');
 
 interface RunCloudAppFolderSyncParams {
   trigger: 'auto_background' | 'manual';
@@ -299,9 +301,10 @@ export async function runCloudAppFolderSync(
       const collectedRemoteOps: SyncOperation[] = [];
       const collectedChunkNames: string[] = [];
       // Exact device segment + timestamp: dev-1 must not claim dev-10's chunks.
+      const escapedDeltaPrefix = CLOUD_DELTA_FILE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const ownChunkPattern =
         safeLocalDeviceSlug.length > 0
-          ? new RegExp(`^cp-delta-${safeLocalDeviceSlug}-\\d{8}T\\d{6}Z-c\\d+\\.json$`)
+          ? new RegExp(`^${escapedDeltaPrefix}${safeLocalDeviceSlug}-\\d{8}T\\d{6}Z-c\\d+\\.json$`)
           : null;
 
       for (const file of remoteDeltaFiles) {
