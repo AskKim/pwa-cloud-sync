@@ -35,8 +35,26 @@ import { SyncOperation } from './syncOutbox';
 
 export type CloudSyncProvider = 'google_drive' | 'onedrive';
 
-const CLOUD_DELTA_FILE_PREFIX = 'cp-delta-';
-const CLOUD_ROLLING_BACKUP_PREFIX = 'cp-rolling-';
+export interface CloudSyncBrandingConfig {
+  readonly deltaFilePrefix: string;
+  readonly rollingBackupPrefix: string;
+  readonly deltaChunkFormat: string;
+  readonly rollingBackupFormat: string;
+  readonly appFolderDisplayName: string;
+  readonly defaultWorkspaceName: string;
+}
+
+export const DEFAULT_CLOUD_SYNC_BRANDING: CloudSyncBrandingConfig = Object.freeze({
+  deltaFilePrefix: 'pwa-delta-',
+  rollingBackupPrefix: 'pwa-rolling-',
+  deltaChunkFormat: 'pwa-cloud-delta-chunk-v1',
+  rollingBackupFormat: 'pwa-cloud-rolling-backup-v1',
+  appFolderDisplayName: 'Offline PWA',
+  defaultWorkspaceName: 'Offline PWA',
+});
+
+const CLOUD_DELTA_FILE_PREFIX = DEFAULT_CLOUD_SYNC_BRANDING.deltaFilePrefix;
+const CLOUD_ROLLING_BACKUP_PREFIX = DEFAULT_CLOUD_SYNC_BRANDING.rollingBackupPrefix;
 
 const DEFAULT_CLOUD_STORAGE_TIGHT_THRESHOLD_PERCENT = 75;
 const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT = 3;
@@ -75,7 +93,7 @@ export const CLOUD_SYNC_PROVIDER_DESCRIPTORS: Record<
     folderName: 'special/approot',
     scope: 'Files.ReadWrite.AppFolder',
     shortNote:
-      'Stores deltas and rolling Backup Copies only inside your isolated Apps/The Free Pedigree Project folder on OneDrive.',
+      `Stores deltas and rolling Backup Copies only inside your isolated Apps/${DEFAULT_CLOUD_SYNC_BRANDING.appFolderDisplayName} folder on OneDrive.`,
   },
 };
 
@@ -136,7 +154,7 @@ export interface CloudRemoteFileEntry {
 }
 
 export interface CloudDeltaChunkBundle {
-  format: 'pedigree-cloud-delta-chunk-v1';
+  format: string;
   deviceId: string;
   chunkIndex: number;
   totalChunks: number;
@@ -161,7 +179,7 @@ interface CloudSyncChunkPlan {
 }
 
 interface CloudRollingBackupEnvelope {
-  format: 'pedigree-cloud-rolling-backup-v1';
+  format: string;
   createdAtIso: string;
   deviceId: string;
   workspaceName: string;
@@ -727,7 +745,7 @@ export function planIncrementalCloudDeltaChunks(params: {
       chunkIndex: chunkNumber,
     });
     const bundle: CloudDeltaChunkBundle = {
-      format: 'pedigree-cloud-delta-chunk-v1',
+      format: DEFAULT_CLOUD_SYNC_BRANDING.deltaChunkFormat,
       deviceId: params.deviceId,
       chunkIndex: chunkNumber,
       totalChunks,
@@ -769,10 +787,10 @@ export function buildCloudRollingBackupEnvelope(params: {
     animalPhotos: sanitizedPhotos,
   };
   return {
-    format: 'pedigree-cloud-rolling-backup-v1',
+    format: DEFAULT_CLOUD_SYNC_BRANDING.rollingBackupFormat,
     createdAtIso,
     deviceId: params.deviceId,
-    workspaceName: compactSnapshot.settings.workspaceName || 'The Free Pedigree Project',
+    workspaceName: compactSnapshot.settings.workspaceName || DEFAULT_CLOUD_SYNC_BRANDING.defaultWorkspaceName,
     animalCount: compactSnapshot.animals.length,
     speciesCount: compactSnapshot.speciesProfiles.length,
     photoMetadataCount: sanitizedPhotos.length,
