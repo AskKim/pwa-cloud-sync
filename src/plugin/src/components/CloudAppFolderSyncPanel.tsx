@@ -30,14 +30,14 @@ import {
   NORMAL_DELTA_CHUNK_MAX_OPS,
   TIGHT_STORAGE_DELTA_CHUNK_MAX_OPS,
 } from '../domain/cloudAppFolderSync';
-import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
+import type {
+  DeviceCapabilityTierNumber,
+  StorageProtectionStatus,
+} from '../domain/syncContracts';
 import type {
   CloudSyncClientState,
   RunCloudAppFolderSyncResult,
-} from '../app/ports/cloudAppFolderSync';
-import type { StorageProtectionStatus } from '../app/ports/storageProtection';
-import { useConnectivityStatus } from '../app/ports/storageProtection';
-import { GoogleSignInNotice } from './ActionNotice';
+} from '../storage/cloudAppFolderSync';
 
 interface CloudAppFolderSyncPanelProps {
   cloudSyncState: CloudSyncClientState;
@@ -51,6 +51,10 @@ interface CloudAppFolderSyncPanelProps {
   onSyncNow: () => Promise<RunCloudAppFolderSyncResult>;
   onResetAndRetry: () => Promise<RunCloudAppFolderSyncResult>;
   onDismissWarning?: () => void;
+  /** Optional host-supplied notice rendered above the OAuth controls. */
+  signInNotice?: React.ReactNode;
+  /** Optional override for online status (defaults to `navigator.onLine`). */
+  isOnline?: boolean;
 }
 
 export function CloudAppFolderSyncPanel({
@@ -65,9 +69,18 @@ export function CloudAppFolderSyncPanel({
   onSyncNow,
   onResetAndRetry,
   onDismissWarning,
+  signInNotice = null,
+  isOnline,
 }: CloudAppFolderSyncPanelProps) {
   const baseId = useId();
-  const connectivity = useConnectivityStatus();
+  const connectivity = {
+    isEffectivelyOnline:
+      typeof isOnline === 'boolean'
+        ? isOnline
+        : typeof navigator === 'undefined'
+          ? true
+          : navigator.onLine !== false,
+  };
   const { settings, circuitBreaker, status, hasMemoryTokenByProvider } = cloudSyncState;
   const providerInfo = CLOUD_SYNC_PROVIDER_DESCRIPTORS[settings.provider];
   const hasToken = hasMemoryTokenByProvider[settings.provider];
@@ -272,7 +285,7 @@ export function CloudAppFolderSyncPanel({
 
       {settings.enabled && (
         <div className="p-4 rounded-xl bg-[var(--workspace-surface)]/95 border border-[var(--workspace-border)] space-y-4">
-          <GoogleSignInNotice />
+          {signInNotice}
           {localError && (
             <div
               role="alert"

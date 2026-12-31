@@ -24,14 +24,14 @@
  * `navigator`) or Node dependencies.
  */
 
-import { sanitizeSingleLineText } from './inputSanitization';
-import type { DeviceCapabilityTierNumber } from './deviceCapability';
+import { sanitizeSingleLineText } from '@askkim/offline-pwa-engine/engine/primitives/sanitization';
 import {
-  WorkspaceSnapshot,
+  type DeviceCapabilityTierNumber,
+  type SyncOperation,
+  type WorkspaceSnapshot,
   nonNegInt,
   nowIsoUtc,
-} from './models';
-import { SyncOperation } from './syncOutbox';
+} from './syncContracts';
 
 export type CloudSyncProvider = 'google_drive' | 'onedrive';
 
@@ -183,9 +183,9 @@ interface CloudRollingBackupEnvelope {
   createdAtIso: string;
   deviceId: string;
   workspaceName: string;
-  animalCount: number;
-  speciesCount: number;
-  photoMetadataCount: number;
+  itemCount: number;
+  collectionCount: number;
+  attachmentMetadataCount: number;
   snapshot: WorkspaceSnapshot;
 }
 
@@ -774,26 +774,25 @@ export function buildCloudRollingBackupEnvelope(params: {
   snapshot: WorkspaceSnapshot;
   deviceId: string;
   createdAtIso?: string;
+  itemCount?: number;
+  collectionCount?: number;
+  attachmentMetadataCount?: number;
+  compactSnapshot?: (snapshot: WorkspaceSnapshot) => WorkspaceSnapshot;
 }): CloudRollingBackupEnvelope {
   const createdAtIso = params.createdAtIso || nowIsoUtc();
-  // Strip raw inline dataUrls from animal photos so cloud rolling backups stay compact & fast
-  const sanitizedPhotos = (params.snapshot.animalPhotos ?? []).map((photo) => ({
-    ...photo,
-    dataUrl: '',
-    thumbnailDataUrl: '',
-  }));
-  const compactSnapshot: WorkspaceSnapshot = {
-    ...params.snapshot,
-    animalPhotos: sanitizedPhotos,
-  };
+  const compactSnapshot = params.compactSnapshot ? params.compactSnapshot(params.snapshot) : params.snapshot;
+  const workspaceName =
+    typeof compactSnapshot.settings?.workspaceName === 'string' && compactSnapshot.settings.workspaceName.trim()
+      ? compactSnapshot.settings.workspaceName
+      : DEFAULT_CLOUD_SYNC_BRANDING.defaultWorkspaceName;
   return {
     format: DEFAULT_CLOUD_SYNC_BRANDING.rollingBackupFormat,
     createdAtIso,
     deviceId: params.deviceId,
-    workspaceName: compactSnapshot.settings.workspaceName || DEFAULT_CLOUD_SYNC_BRANDING.defaultWorkspaceName,
-    animalCount: compactSnapshot.animals.length,
-    speciesCount: compactSnapshot.speciesProfiles.length,
-    photoMetadataCount: sanitizedPhotos.length,
+    workspaceName,
+    itemCount: nonNegInt(params.itemCount, 0),
+    collectionCount: nonNegInt(params.collectionCount, 0),
+    attachmentMetadataCount: nonNegInt(params.attachmentMetadataCount, 0),
     snapshot: compactSnapshot,
   };
 }

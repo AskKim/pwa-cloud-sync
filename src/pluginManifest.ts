@@ -20,20 +20,27 @@ export interface PluginPackageManifest {
 
 export const PLUGIN_MANIFEST: PluginPackageManifest = Object.freeze({
   packageName: '@askkim/pwa-cloud-sync',
-  version: '0.1.0-alpha.1',
+  version: '0.1.0-alpha.2',
   moduleId: 'cloud-sync',
   kind: 'panel',
   title: 'PWA Cloud App-Folder Sync Plugin',
   defaultStatus: 'hidden',
   hostDependencies: Object.freeze([
-    '@engine/binaryEncoding',
-    '@engine/bridge/nativeOAuth',
+    '@askkim/offline-pwa-engine/engine/binaryEncoding',
+    '@askkim/offline-pwa-engine/engine/bridge/nativeOAuth',
+    '@askkim/offline-pwa-engine/engine/primitives/genericSync',
+    '@askkim/offline-pwa-engine/engine/primitives/localDate',
+    '@askkim/offline-pwa-engine/engine/primitives/sanitization',
+    '@askkim/offline-pwa-engine/engine/storage/browserProbes',
+    '@askkim/offline-pwa-engine/engine/storage/crossTabSync',
+    '@askkim/offline-pwa-engine/engine/storage/lifecycleCoordinator',
   ]),
-  sourceFileCount: 10,
+  sourceFileCount: 12,
   sourceFiles: Object.freeze([
     'src/app/ports/cloudAppFolderSync.ts',
     'src/components/CloudAppFolderSyncPanel.tsx',
     'src/domain/cloudAppFolderSync.ts',
+    'src/domain/syncContracts.ts',
     'src/hooks/workspaceStore/useCloudSyncActions.ts',
     'src/storage/cloudAppFolderSync.ts',
     'src/storage/cloudAppFolderSync/httpHelpers.ts',
@@ -41,5 +48,6 @@ export const PLUGIN_MANIFEST: PluginPackageManifest = Object.freeze({
     'src/storage/cloudAppFolderSync/shared.ts',
     'src/storage/cloudAppFolderSync/transports.ts',
     'src/storage/cloudAppFolderSyncClientState.ts',
+    'src/storage/cloudSyncHostDefaults.ts',
   ]),
 });

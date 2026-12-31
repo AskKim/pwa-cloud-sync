@@ -1,6 +1,6 @@
 {
   "name": "@askkim/pwa-cloud-sync",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "private": false,
   "description": "Optional cloud app-folder sync (Google Drive AppFolder / OneDrive AppRoot), delta chunking, rolling backups, and HTTP 403/507 quota circuit breaker for React/TypeScript PWAs.",
   "license": "AGPL-3.0-or-later",
@@ -24,6 +24,22 @@
     "./manifest": {
       "types": "./dist/pluginManifest.d.ts",
       "import": "./dist/pluginManifest.js"
+    },
+    "./syncContracts": {
+      "types": "./src/plugin/src/domain/syncContracts.ts",
+      "import": "./src/plugin/src/domain/syncContracts.ts"
+    },
+    "./cloudAppFolderSync": {
+      "types": "./src/plugin/src/domain/cloudAppFolderSync.ts",
+      "import": "./src/plugin/src/domain/cloudAppFolderSync.ts"
+    },
+    "./storage": {
+      "types": "./src/plugin/src/storage/cloudAppFolderSync.ts",
+      "import": "./src/plugin/src/storage/cloudAppFolderSync.ts"
+    },
+    "./CloudAppFolderSyncPanel": {
+      "types": "./src/plugin/src/components/CloudAppFolderSyncPanel.tsx",
+      "import": "./src/plugin/src/components/CloudAppFolderSyncPanel.tsx"
     },
     "./source/*": "./src/plugin/*"
   },

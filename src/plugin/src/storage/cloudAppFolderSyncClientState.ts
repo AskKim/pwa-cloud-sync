@@ -28,17 +28,18 @@ import {
   normalizeCloudSyncSettings,
   resetCloudQuotaCircuitBreaker,
 } from '../domain/cloudAppFolderSync';
-import { toBase64Url } from '@engine/binaryEncoding';
-import { isLoopbackOAuthRedirectUri, webOAuthRedirectPath } from '../utils/loopbackOAuthRedirect';
-import { logDiagnosticEvent } from './crashLogger';
-import { getSafeLocalStorage, getSafeSessionStorage } from './storageProbes';
-import { scopeStorageKey } from './storageNamespace';
+import { toBase64Url } from '@askkim/offline-pwa-engine/engine/binaryEncoding';
+import { getSafeLocalStorage, getSafeSessionStorage } from '@askkim/offline-pwa-engine/engine/storage/browserProbes';
 import {
   clearStorageFullKnown,
   getAdjustedNowIsoUtc,
+  isLoopbackOAuthRedirectUri,
   isQuotaExceededError,
+  logDiagnosticEvent,
   reportStorageWriteFailure,
-} from './storageProtection';
+  scopeStorageKey,
+  webOAuthRedirectPath,
+} from './cloudSyncHostDefaults';
 
 /** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
 const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
@@ -218,7 +219,11 @@ export function clearAllCloudSyncState(): void {
 
 function isAndroidWrapperHost(): boolean {
   if (typeof window === 'undefined') return false;
-  const native = (window as unknown as { pedigreeNative?: { postMessage?: unknown } }).pedigreeNative;
+  const win = window as unknown as {
+    appNative?: { postMessage?: unknown };
+    AndroidBridge?: { postMessage?: unknown };
+  };
+  const native = win.appNative ?? win.AndroidBridge;
   return Boolean(native && typeof native.postMessage === 'function');
 }
 

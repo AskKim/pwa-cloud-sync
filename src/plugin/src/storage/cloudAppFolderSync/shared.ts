@@ -26,27 +26,32 @@ export {
   shouldRunAutomatedCloudSync,
   tripCloudQuotaCircuitBreaker,
 } from '../../domain/cloudAppFolderSync';
-export type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
+export type { NativeOAuthRedirectResult } from '@askkim/offline-pwa-engine/engine/bridge/nativeOAuth';
+export { MAX_DELTA_JSON_BYTES } from '@askkim/offline-pwa-engine/engine/primitives/sanitization';
+export { nowEpochMs } from '@askkim/offline-pwa-engine/engine/primitives/localDate';
+export { isDocumentHidden } from '@askkim/offline-pwa-engine/engine/storage/lifecycleCoordinator';
+export { withCrossTabLock } from '@askkim/offline-pwa-engine/engine/storage/crossTabSync';
+export { getSafeSessionStorage } from '@askkim/offline-pwa-engine/engine/storage/browserProbes';
 
 /** Android wrapper redirect URI `'org.askkim.wrapper.oauth:/oauth2redirect'` lives in ../cloudAppFolderSyncClientState.ts. */
-export type { DeviceCapabilityTierNumber } from '../../domain/deviceCapability';
-export { isValidSyncOperation, MAX_DELTA_JSON_BYTES } from '../../domain/inputSanitization';
-export type { WorkspaceSnapshot } from '../../domain/models';
-export { nowEpochMs } from '../../domain/models/helpers';
-export type { SyncOperation } from '../../domain/syncOutbox';
-export { isDocumentHidden } from '../backgroundFreezeCoordinator';
-export { emitAsyncErrorToast, logDiagnosticEvent } from '../crashLogger';
-export { detectCurrentDeviceCapability } from '../deviceCapabilityDetector';
-export { utf8ByteLength, withCrossTabLock } from '../localSyncChannels';
-export { getSafeSessionStorage } from '../storageProbes';
-export { scopeStorageKey } from '../storageNamespace';
+export {
+  isValidSyncOperation,
+  utf8ByteLength,
+  type DeviceCapabilityTierNumber,
+  type StorageProtectionStatus,
+  type SyncOperation,
+  type WorkspaceSnapshot,
+} from '../../domain/syncContracts';
 export {
   checkStorageStatus,
+  detectCurrentDeviceCapability,
+  emitAsyncErrorToast,
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
+  logDiagnosticEvent,
   recordAcceptedResponseDateSkew,
-  type StorageProtectionStatus,
-} from '../storageProtection';
+  scopeStorageKey,
+} from '../cloudSyncHostDefaults';
 export {
   CLOUD_OAUTH_STATE_PREFIX,
   CLOUD_PKCE_PENDING_SS_KEY,
